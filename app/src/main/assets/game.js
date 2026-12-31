@@ -1,7 +1,7 @@
 /*
-  game.js — Push Battle Rush 3D
-  Three.js engine: 3-lane runner with 3D car, 3D crowd blobs, glowing gates,
-  red metallic corridor matching the reference video, and a 3D push-battle finale.
+  game.js — Push Rush 3D
+  Three.js engine: 3-lane runner with 3D car, 3D crowd figures, glowing gates,
+  a dark luxury gold/black corridor, and a 3D push-battle finale.
 */
 
 (() => {
@@ -14,8 +14,8 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x6e1f1f);
-  scene.fog = new THREE.Fog(0x6e1f1f, 18, 48);
+  scene.background = new THREE.Color(0x0b0b0d);
+  scene.fog = new THREE.Fog(0x0b0b0d, 16, 46);
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 7, 8);
@@ -31,33 +31,37 @@
   resize();
 
   // ---------- lighting ----------
-  const hemi = new THREE.HemisphereLight(0xffcccc, 0x441111, 0.9);
+  const hemi = new THREE.HemisphereLight(0xffe9b0, 0x151008, 0.85);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+  const sun = new THREE.DirectionalLight(0xffdfa0, 1.2);
   sun.position.set(5, 12, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
   sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
   scene.add(sun);
+  const goldRim = new THREE.PointLight(0xffc24d, 1.4, 20);
+  goldRim.position.set(0, 3, 4);
+  scene.add(goldRim);
 
   // ---------- constants ----------
   const LANE_COUNT = 3;
   const LANE_WIDTH = 2.6;
   const laneXPos = (lane) => (lane - 1) * LANE_WIDTH;
 
-  // ---------- materials ----------
-  const matFloor = new THREE.MeshStandardMaterial({ color: 0x8a2d2d, roughness: 0.85, metalness: 0.1 });
-  const matWall = new THREE.MeshStandardMaterial({ color: 0x5c1c1c, roughness: 0.6, metalness: 0.4 });
-  const matWallDark = new THREE.MeshStandardMaterial({ color: 0x3a1010, roughness: 0.5, metalness: 0.5 });
-  const matCarBody = new THREE.MeshStandardMaterial({ color: 0x2f6fe0, roughness: 0.35, metalness: 0.5 });
-  const matCarAccent = new THREE.MeshStandardMaterial({ color: 0xe8edf5, roughness: 0.4, metalness: 0.3 });
-  const matWheel = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
-  const matCrowdBlue = new THREE.MeshStandardMaterial({ color: 0x4ad1ff, roughness: 0.3, metalness: 0.2, emissive: 0x0d4a66, emissiveIntensity: 0.4 });
-  const matCrowdRed = new THREE.MeshStandardMaterial({ color: 0xff5a5a, roughness: 0.3, metalness: 0.2, emissive: 0x661616, emissiveIntensity: 0.4 });
-  const matGateBlue = new THREE.MeshStandardMaterial({ color: 0x3bb8ff, emissive: 0x1a6fa8, emissiveIntensity: 0.8, roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.85 });
-  const matGateOrange = new THREE.MeshStandardMaterial({ color: 0xffa83b, emissive: 0xa85a1a, emissiveIntensity: 0.8, roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.85 });
-  const matPush = new THREE.MeshStandardMaterial({ color: 0xe0405f, roughness: 0.4, metalness: 0.3 });
+  // ---------- materials (luxury black + gold palette) ----------
+  const matFloor = new THREE.MeshStandardMaterial({ color: 0x15130f, roughness: 0.55, metalness: 0.6 });
+  const matFloorStripe = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.3, metalness: 0.7, emissive: 0x6b4c10, emissiveIntensity: 0.5 });
+  const matWall = new THREE.MeshStandardMaterial({ color: 0x1c1a16, roughness: 0.4, metalness: 0.75 });
+  const matWallTrim = new THREE.MeshStandardMaterial({ color: 0xd8ab4f, roughness: 0.25, metalness: 0.9, emissive: 0x3a2808, emissiveIntensity: 0.3 });
+  const matCarBody = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.25, metalness: 0.85 });
+  const matCarAccent = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.8, emissive: 0x6b4c10, emissiveIntensity: 0.4 });
+  const matWheel = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9 });
+  const matCrowdGold = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.3, metalness: 0.4, emissive: 0x7a5410, emissiveIntensity: 0.55 });
+  const matCrowdRed = new THREE.MeshStandardMaterial({ color: 0xff4d5e, roughness: 0.3, metalness: 0.3, emissive: 0x6b1018, emissiveIntensity: 0.5 });
+  const matGateGold = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xb9872f, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.7, transparent: true, opacity: 0.9 });
+  const matGateBlue = new THREE.MeshStandardMaterial({ color: 0x17a6ff, emissive: 0x0a5a8f, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.7, transparent: true, opacity: 0.9 });
+  const matPush = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.3, metalness: 0.8, emissive: 0x3a1010, emissiveIntensity: 0.3 });
 
   // ---------- world group (scrolls toward camera) ----------
   const world = new THREE.Group();
@@ -72,15 +76,15 @@
   floor.receiveShadow = true;
   world.add(floor);
 
-  // lane divider lines
+  // gold lane divider lines
   for (let i = 1; i < LANE_COUNT; i++) {
     const lineGeo = new THREE.BoxGeometry(0.06, 0.02, FLOOR_LEN);
-    const line = new THREE.Mesh(lineGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x888888 }));
+    const line = new THREE.Mesh(lineGeo, matFloorStripe);
     line.position.set(laneXPos(i - 0.5) + LANE_WIDTH / 2, 0.02, -FLOOR_LEN / 2 + 20);
     world.add(line);
   }
 
-  // side walls (repeating panels, red metallic, like the reference video)
+  // side walls (repeating black panels with gold trim, luxury style)
   const wallPanels = [];
   function addWallSegment(zBase) {
     const sideOffset = LANE_WIDTH * LANE_COUNT / 2 + 1.1;
@@ -90,21 +94,27 @@
       panel.position.set(side * (sideOffset + 0.8), 1.4, zBase);
       panel.castShadow = true;
       grp.add(panel);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.3, 3.7), matWallDark);
-      trim.position.set(side * (sideOffset + 0.8), 2.9, zBase);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 3.7), matWallTrim);
+      trim.position.set(side * (sideOffset + 0.8), 2.95, zBase);
       grp.add(trim);
+      const trimLow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 3.7), matWallTrim);
+      trimLow.position.set(side * (sideOffset + 0.8), -0.1, zBase);
+      grp.add(trimLow);
       world.add(grp);
       wallPanels.push(grp);
     });
   }
   for (let z = 15; z > -FLOOR_LEN + 15; z -= 3.8) addWallSegment(z);
 
-  // ---------- player car (stylized 3D) ----------
+  // ---------- player car (stylized black + gold luxury 3D) ----------
   const car = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 1.6), matCarBody);
   body.position.y = 0.5;
   body.castShadow = true;
   car.add(body);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.08, 1.62), matCarAccent);
+  stripe.position.y = 0.72;
+  car.add(stripe);
   const cabin = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), matCarAccent);
   cabin.scale.set(1, 0.9, 1.2);
   cabin.position.set(0, 0.95, -0.1);
@@ -120,7 +130,7 @@
     car.add(w);
     return w;
   });
-  car.position.set(0, 0, 2);
+  car.position.set(0, 0, 0);
   world.add(car);
 
   // dust trail particles behind car
@@ -131,7 +141,7 @@
     dustPositions[i * 3] = 0; dustPositions[i * 3 + 1] = -5; dustPositions[i * 3 + 2] = 0;
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-  const dustMat = new THREE.PointsMaterial({ color: 0xcccccc, size: 0.18, transparent: true, opacity: 0.6 });
+  const dustMat = new THREE.PointsMaterial({ color: 0xffd166, size: 0.16, transparent: true, opacity: 0.5 });
   const dust = new THREE.Points(dustGeo, dustMat);
   world.add(dust);
   let dustTimer = 0;
@@ -154,53 +164,44 @@
   // ---------- crowd (player's followers) ----------
   const crowdGroup = new THREE.Group();
   world.add(crowdGroup);
-  let crowdMeshes = [];
   function rebuildCrowdVisual(count) {
     crowdGroup.clear();
-    crowdMeshes = [];
     const shown = Math.min(80, Math.max(1, Math.round(Math.sqrt(count) * 2.2)));
     const cols = Math.ceil(Math.sqrt(shown));
     for (let i = 0; i < shown; i++) {
       const col = i % cols, row = Math.floor(i / cols);
-      const m = makeCrowdFigure(matCrowdBlue);
+      const m = makeCrowdFigure(matCrowdGold);
       m.position.set((col - cols / 2) * 0.38, 0.4, 1.0 + row * 0.38);
-      m.castShadow = true;
       crowdGroup.add(m);
-      crowdMeshes.push(m);
     }
   }
   rebuildCrowdVisual(5);
 
   // ---------- gates (3D glowing rings/arches) ----------
-  const activeGates = []; // {mesh, zWorld, seg}
+  const activeGates = [];
   function spawnGate(seg, zWorld) {
     const grp = new THREE.Group();
-    const isMult = seg.type === 'multiply';
-    const mat = seg.kind === 'add' ? matGateOrange : matGateBlue;
+    const mat = seg.kind === 'add' ? matGateBlue : matGateGold;
 
     if (seg.type === 'enemyWave') {
-      // small red enemy crowd blocking the lane
       const n = Math.min(30, Math.max(3, Math.round(Math.sqrt(seg.count) * 1.6)));
       const cols = Math.ceil(Math.sqrt(n));
       for (let i = 0; i < n; i++) {
         const col = i % cols, row = Math.floor(i / cols);
         const m = makeCrowdFigure(matCrowdRed);
         m.position.set((col - cols / 2) * 0.36, 0.4, row * 0.36);
-        m.castShadow = true;
         grp.add(m);
       }
     } else if (seg.type === 'gap') {
-      // gray slab marking a safe lane, drop elsewhere
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH - 0.3, 0.08, 1.8), new THREE.MeshStandardMaterial({ color: 0xcfcfcf }));
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH - 0.3, 0.08, 1.8), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.6, roughness: 0.4 }));
       slab.position.set(0, 0.04, 0);
       grp.add(slab);
     } else {
-      // multiply / add gate: glowing torus ring + floating label plane
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.09, 12, 24), mat);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.9;
       grp.add(ring);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: mat.color, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: mat.color, transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
       disc.rotation.x = Math.PI / 2;
       disc.position.y = 0.9;
       grp.add(disc);
@@ -227,7 +228,6 @@
       const col = i % cols, row = Math.floor(i / cols);
       const m = makeCrowdFigure(matCrowdRed);
       m.position.set((col - cols / 2) * 0.36, 0.4, -1.2 - row * 0.36);
-      m.castShadow = true;
       bossGroup.add(m);
     }
     bossGroup.position.set(0, 0, zWorld);
@@ -235,7 +235,7 @@
   }
 
   // ---------- persistent progress ----------
-  const SAVE_KEY = 'pushBattleRush3D_progress_v1';
+  const SAVE_KEY = 'pushRush3D_progress_v2';
   function loadProgress() {
     try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
     return { unlockedLevel: 1, completed: {} };
@@ -295,6 +295,11 @@
     const def = generateLevel(levelNum);
     clearWorldEntities();
 
+    // reset car & world positions so each level starts clean
+    car.position.set(0, 0, 0);
+    world.position.set(0, 0, 0);
+    camera.position.set(0, 7, 8);
+
     const GATE_SPACING = 9;
     let z = -14;
     def.segments.forEach(seg => { spawnGate(seg, z); z -= GATE_SPACING; });
@@ -321,7 +326,7 @@
       progress.completed[state.def.levelNum] = true;
       progress.unlockedLevel = Math.max(progress.unlockedLevel, state.def.levelNum + 1);
       saveProgress(progress);
-      document.getElementById('winLevelText').textContent = `لیول ${state.def.levelNum} مکمل — ہجوم: ${Math.floor(state.crowd)}`;
+      document.getElementById('winLevelText').textContent = `Level ${state.def.levelNum} complete — crowd: ${Math.floor(state.crowd)}`;
       showScreen('win');
     } else {
       showScreen('lose');
@@ -346,27 +351,33 @@
     state.targetX = laneXPos(state.playerLane);
   }
 
-  // ---------- update ----------
+  // ---------- gate resolution ----------
   function resolveGate(g) {
     const seg = g.seg;
     const sameLane = (seg.lane === undefined) || (seg.lane === state.playerLane);
     if (seg.type === 'multiply') {
       if (sameLane) {
-        if (seg.kind === 'mult') { state.crowd = Math.max(1, Math.floor(state.crowd * seg.value)); floaterPopup(`x${seg.value}`, '#4ad1ff'); }
-        else { state.crowd += seg.value; floaterPopup(`+${seg.value}`, '#4ad1ff'); }
+        if (seg.kind === 'mult') { state.crowd = Math.max(1, Math.floor(state.crowd * seg.value)); floaterPopup(`x${seg.value}`, '#ffd166'); }
+        else { state.crowd += seg.value; floaterPopup(`+${seg.value}`, '#17a6ff'); }
       }
     } else if (seg.type === 'enemyWave') {
       if (sameLane) {
-        if (state.crowd > seg.count) { state.crowd -= Math.floor(seg.count * 0.4); floaterPopup(`-${Math.floor(seg.count * 0.4)}`, '#ff5a5a'); }
+        if (state.crowd > seg.count) { state.crowd -= Math.floor(seg.count * 0.4); floaterPopup(`-${Math.floor(seg.count * 0.4)}`, '#ff4d5e'); }
         else { endLevel(false); }
       }
     } else if (seg.type === 'gap') {
-      if (seg.safeLane !== state.playerLane) { state.crowd = Math.max(1, Math.floor(state.crowd * 0.7)); floaterPopup('-30%', '#ff5a5a'); }
+      if (seg.safeLane !== state.playerLane) { state.crowd = Math.max(1, Math.floor(state.crowd * 0.7)); floaterPopup('-30%', '#ff4d5e'); }
     }
     rebuildCrowdVisual(state.crowd);
     document.getElementById('crowdCount').textContent = Math.floor(state.crowd);
   }
 
+  // ---------- update ----------
+  // IMPORTANT: the car's world-space Z position is (world.position.z + car.position.z).
+  // Earlier version only moved `world` and never updated `car.position.z` during the
+  // run phase, so the boss-trigger check compared against a value that never changed,
+  // and the game never advanced into the boss fight after pressing Play. Fixed below
+  // by consistently comparing world-space Z for gates and the boss against the car.
   function update(dt) {
     if (!state || state.paused || !state.running) return;
     const def = state.def;
@@ -380,7 +391,7 @@
       state.worldZ += speed;
       world.position.z = state.worldZ;
 
-      // check gates crossing the car's world z position
+      // gate's world-space z is (gate.z + state.worldZ); car's world-space z is car.position.z (car itself never moves in z pre-boss)
       activeGates.forEach(g => {
         if (!g.resolved && (g.z + state.worldZ) > car.position.z - 0.3) {
           g.resolved = true;
@@ -391,10 +402,8 @@
       const pct = Math.min(100, (state.worldZ / Math.abs(state.bossZ)) * 100);
       document.getElementById('progressBarFill').style.width = pct + '%';
 
-      // wheel spin
       wheels.forEach(w => w.rotation.x -= dt * 14);
 
-      // dust emission
       dustTimer += dt;
       if (dustTimer > 0.04) {
         dustTimer = 0;
@@ -410,12 +419,11 @@
       }
       posAttr.needsUpdate = true;
 
-      if ((bossZ_reached())) {
+      // boss trigger: compare world-space Z of boss to world-space Z of car (bug fixed here)
+      if ((state.bossZ + state.worldZ) > car.position.z - 0.5) {
         state.inBossFight = true;
-        camera.position.set(0, 5, car.position.z + 6);
       }
     } else {
-      // push battle tug-of-war
       const playerPower = state.crowd, bossPower = state.bossCrowd;
       const total = playerPower + bossPower;
       const targetPos = (bossPower - playerPower) / total;
@@ -424,16 +432,12 @@
       state.bossCrowd -= dt * 2;
       document.getElementById('crowdCount').textContent = Math.floor(Math.max(0, state.crowd));
 
-      // visually push the boss group / car together
-      if (bossGroup) bossGroup.position.z = state.bossZ + state.pushPos * 2;
-      car.position.z = 2 - state.pushPos * 2;
+      if (bossGroup) bossGroup.position.z = state.bossZ + state.worldZ + state.pushPos * 2;
+      car.position.z = -state.pushPos * 2;
 
       if (state.pushPos < -0.85) { state.ended = true; endLevel(true); }
       else if (state.pushPos > 0.85 || state.crowd <= 0) { state.ended = true; endLevel(false); }
     }
-  }
-  function bossZ_reached() {
-    return (state.bossZ + state.worldZ) > car.position.z + 3;
   }
 
   // ---------- render loop ----------
@@ -442,13 +446,11 @@
     const dt = Math.min(0.05, clock.getDelta());
     update(dt);
 
-    // gentle camera follow
-    const camZTarget = car.position.z + 6;
+    const camZTarget = (state && state.inBossFight) ? car.position.z + 5 : 8;
     camera.position.z += (camZTarget - camera.position.z) * 0.08;
-    camera.position.x += (car.position.x * 0.3 - (camera.position.x - 0)) * 0.05;
-    camera.lookAt(car.position.x * 0.5, 0.5, car.position.z - 6);
+    camera.position.x += (car.position.x * 0.3 - camera.position.x) * 0.05;
+    camera.lookAt(car.position.x * 0.5, 0.5, camera.position.z - 10);
 
-    // gate rings spin
     activeGates.forEach(g => {
       g.grp.children.forEach(c => { if (c.geometry && c.geometry.type === 'TorusGeometry') c.rotation.z += dt * 1.5; });
     });
