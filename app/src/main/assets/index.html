@@ -1,39 +1,65 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>پش بیٹل رش 3D</title>
+<title>Push Rush 3D</title>
 <style>
+  :root{
+    --gold:#ffd166; --gold-dark:#b9872f; --accent:#17a6ff; --danger:#ff4d5e;
+  }
   *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
   html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Segoe UI',Tahoma,sans-serif;}
   #gameCanvas{display:block;width:100%;height:100%;touch-action:none;}
 
   .screen{
     position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    background:linear-gradient(160deg,#1b1b2e,#0d0d16);color:#fff;z-index:10;text-align:center;padding:24px;
+    background:radial-gradient(circle at 50% 20%, #241b0e 0%, #0a0806 70%, #000 100%);
+    color:#fff;z-index:10;text-align:center;padding:24px;
   }
   .screen.active{display:flex;}
-  .title{font-size:34px;font-weight:800;margin-bottom:6px;color:#ffcf40;text-shadow:0 3px 0 #85550a;}
-  .subtitle{font-size:16px;opacity:.75;margin-bottom:26px;}
-  .btn{
-    background:linear-gradient(180deg,#36d17a,#1d9e55);
-    border:none;color:#fff;font-size:20px;font-weight:700;padding:16px 46px;border-radius:16px;
-    box-shadow:0 6px 0 #0f6b38;margin:8px;cursor:pointer;
+  .title{
+    font-size:38px;font-weight:900;margin-bottom:6px;letter-spacing:1px;
+    background:linear-gradient(180deg,#fff2c9,var(--gold) 45%,var(--gold-dark));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 2px 0 rgba(0,0,0,.35);
   }
-  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0f6b38;}
-  .btn.secondary{background:linear-gradient(180deg,#4a90e2,#2c5fa8);box-shadow:0 6px 0 #1b3a66;}
-  .levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;max-height:55vh;overflow-y:auto;padding:12px;}
-  .levelCell{background:#24243d;border:2px solid #3a3a5c;border-radius:10px;padding:10px 0;font-weight:700;font-size:15px;color:#ccc;}
-  .levelCell.done{background:#1d6b3f;border-color:#2ecc71;color:#fff;}
-  .levelCell.locked{opacity:.35;}
+  .subtitle{font-size:15px;opacity:.7;margin-bottom:30px;color:#e9d8ad;letter-spacing:.5px;}
+  .btn{
+    position:relative;
+    background:linear-gradient(180deg,#2a2a2e,#141416);
+    border:1px solid #4a4030;
+    color:var(--gold);font-size:19px;font-weight:700;letter-spacing:1px;
+    padding:16px 48px;border-radius:14px;
+    box-shadow:0 6px 0 #000, inset 0 1px 0 rgba(255,255,255,.08);
+    margin:9px;cursor:pointer;text-transform:uppercase;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #000;}
+  .btn.primary{
+    background:linear-gradient(180deg,#ffe29a,var(--gold) 50%,var(--gold-dark));
+    color:#2b1d02;border:1px solid #fff6d8;
+    box-shadow:0 6px 0 #7a5415, inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;max-height:52vh;overflow-y:auto;padding:14px;}
+  .levelCell{
+    background:linear-gradient(180deg,#1c1c1f,#0d0d0f);border:1px solid #3a342299;border-radius:10px;
+    padding:11px 0;font-weight:700;font-size:15px;color:#9a9a9a;
+  }
+  .levelCell.done{background:linear-gradient(180deg,#3a2f12,#1c1707);border-color:var(--gold-dark);color:var(--gold);}
+  .levelCell.locked{opacity:.3;}
 
-  #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;z-index:5;pointer-events:none;}
-  .hudBox{background:rgba(0,0,0,.45);border-radius:10px;padding:6px 14px;font-weight:700;color:#fff;font-size:15px;}
-  #pauseBtn{pointer-events:all;background:rgba(0,0,0,.45);border:none;color:#fff;font-size:20px;border-radius:10px;padding:6px 14px;}
-  #progressBarWrap{position:fixed;top:54px;left:16px;right:16px;height:10px;background:rgba(255,255,255,.2);border-radius:6px;z-index:5;overflow:hidden;}
-  #progressBarFill{height:100%;width:0%;background:linear-gradient(90deg,#ffcf40,#ff8a00);transition:width .15s linear;}
-  #crowdCount{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000;z-index:5;}
+  #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:5;pointer-events:none;}
+  .hudBox{
+    background:linear-gradient(180deg,rgba(40,32,10,.75),rgba(10,8,2,.75));
+    border:1px solid #5a481f; border-radius:10px;padding:7px 16px;font-weight:700;color:var(--gold);font-size:15px;letter-spacing:.5px;
+  }
+  #pauseBtn{
+    pointer-events:all;background:linear-gradient(180deg,rgba(40,32,10,.75),rgba(10,8,2,.75));
+    border:1px solid #5a481f;color:var(--gold);font-size:18px;border-radius:10px;padding:7px 16px;
+  }
+  #progressBarWrap{position:fixed;top:58px;left:16px;right:16px;height:10px;background:rgba(255,255,255,.1);border:1px solid #3a2f12;border-radius:6px;z-index:5;overflow:hidden;}
+  #progressBarFill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));transition:width .15s linear;}
+  #crowdCount{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);font-size:28px;font-weight:900;color:var(--gold);text-shadow:0 2px 6px #000;z-index:5;letter-spacing:1px;}
 
   .floater{position:fixed;font-size:30px;font-weight:900;z-index:6;pointer-events:none;text-shadow:0 2px 4px #000;transition:all .9s ease-out;}
 </style>
@@ -41,8 +67,8 @@
 <body>
 
 <div id="hud">
-  <div class="hudBox">لیول <span id="levelLabel">1</span></div>
-  <button id="pauseBtn">⏸</button>
+  <div class="hudBox">LEVEL <span id="levelLabel">1</span></div>
+  <button id="pauseBtn">❚❚</button>
 </div>
 <div id="progressBarWrap"><div id="progressBarFill"></div></div>
 <div id="crowdCount">5</div>
@@ -50,37 +76,37 @@
 <canvas id="gameCanvas"></canvas>
 
 <div class="screen active" id="menuScreen">
-  <div class="title">پش بیٹل رش 3D</div>
-  <div class="subtitle">ہجوم جمع کرو، دشمن کو دھکیلو، جیتو!</div>
-  <button class="btn" id="playBtn">کھیلنا شروع کریں</button>
-  <button class="btn secondary" id="levelsBtn">لیولز منتخب کریں</button>
+  <div class="title">PUSH RUSH 3D</div>
+  <div class="subtitle">Grow your crowd. Crush the rivals. Push to win.</div>
+  <button class="btn primary" id="playBtn">Play</button>
+  <button class="btn" id="levelsBtn">Select Level</button>
 </div>
 
 <div class="screen" id="levelsScreen">
-  <div class="title" style="font-size:24px;">لیول منتخب کریں</div>
+  <div class="title" style="font-size:26px;">Select Level</div>
   <div class="levelGrid" id="levelGrid"></div>
-  <button class="btn secondary" style="margin-top:16px;" id="backFromLevels">واپس</button>
+  <button class="btn" style="margin-top:18px;" id="backFromLevels">Back</button>
 </div>
 
 <div class="screen" id="pauseScreen">
-  <div class="title" style="font-size:26px;">رکا ہوا</div>
-  <button class="btn" id="resumeBtn">جاری رکھیں</button>
-  <button class="btn secondary" id="restartBtn">دوبارہ شروع کریں</button>
-  <button class="btn secondary" id="menuFromPause">مین مینو</button>
+  <div class="title" style="font-size:28px;">Paused</div>
+  <button class="btn primary" id="resumeBtn">Resume</button>
+  <button class="btn" id="restartBtn">Restart</button>
+  <button class="btn" id="menuFromPause">Main Menu</button>
 </div>
 
 <div class="screen" id="winScreen">
-  <div class="title" style="color:#36d17a;">🏆 آپ جیت گئے!</div>
-  <div class="subtitle" id="winLevelText">لیول 1 مکمل</div>
-  <button class="btn" id="nextLevelBtn">اگلا لیول</button>
-  <button class="btn secondary" id="menuFromWin">مین مینو</button>
+  <div class="title" style="font-size:32px;">🏆 Victory!</div>
+  <div class="subtitle" id="winLevelText">Level 1 Complete</div>
+  <button class="btn primary" id="nextLevelBtn">Next Level</button>
+  <button class="btn" id="menuFromWin">Main Menu</button>
 </div>
 
 <div class="screen" id="loseScreen">
-  <div class="title" style="color:#ff3b5c;">آپ ہار گئے</div>
-  <div class="subtitle">دوبارہ کوشش کریں</div>
-  <button class="btn" id="retryBtn">دوبارہ کوشش کریں</button>
-  <button class="btn secondary" id="menuFromLose">مین مینو</button>
+  <div class="title" style="font-size:32px;color:var(--danger);-webkit-text-fill-color:var(--danger);background:none;">Defeated</div>
+  <div class="subtitle">Try again — your crowd needs to be bigger.</div>
+  <button class="btn primary" id="retryBtn">Retry</button>
+  <button class="btn" id="menuFromLose">Main Menu</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
